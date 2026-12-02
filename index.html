@@ -49,7 +49,7 @@ header p{font-size:.65rem;color:#5a6f8a;margin-top:2px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .loading-text{font-size:.8rem;color:#7a8ba8}
 
-/* === NEW: Floating Action Button + Heading Indicator === */
+/* Floating Action Button + Heading Indicator */
 .fab-container{
   position:absolute;
   bottom:16px;
@@ -153,7 +153,7 @@ header p{font-size:.65rem;color:#5a6f8a;margin-top:2px}
       <button class="btn btn-primary" onclick="computeAndDraw()">Calculate &amp; Draw</button>
     </div>
 
-    <!-- NEW: Floating Action Button -->
+    <!-- Floating Action Button -->
     <div class="fab-container">
       <div class="heading-indicator" id="headingIndicator">🧭 Waiting for compass…</div>
       <button class="fab-btn" id="fabBtn" onclick="lockHeading()" title="Lock current heading and draw">
@@ -236,6 +236,7 @@ let map, gcLayer, markerLayer, userMarker;
 let myLat = null, myLon = null, myHeading = null;
 let gcPath = [];
 let compassReady = false;
+let gpsReady = false;
 
 // ===== INIT MAP =====
 document.addEventListener('DOMContentLoaded', () => {
@@ -246,6 +247,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }).addTo(map);
 });
 
+// ===== TRANSITION FROM PERMISSION SCREEN TO APP =====
+function enterApp() {
+  document.getElementById('permscreen').style.display = 'none';
+  const app = document.getElementById('app');
+  app.style.display = 'flex';
+  // Force Leaflet to recalculate size after becoming visible
+  setTimeout(() => map.invalidateSize(), 100);
+}
+
 // ===== PERMISSIONS =====
 function requestLocation() {
   if (!navigator.geolocation) { alert('Geolocation not supported'); return; }
@@ -253,17 +263,19 @@ function requestLocation() {
     pos => {
       myLat = pos.coords.latitude;
       myLon = pos.coords.longitude;
+      gpsReady = true;
       document.getElementById('latIn').value = myLat.toFixed(2);
       document.getElementById('lonIn').value = myLon.toFixed(2);
       document.getElementById('statusText').textContent = 'Location acquired ✓';
       placeUserMarker();
+      enterApp();
       // Auto-compute if compass already ready
       if (compassReady && myHeading !== null) {
         document.getElementById('headingIn').value = Math.round(myHeading);
         computeAndDraw();
       }
     },
-    err => { console.warn('Geo error:', err); document.getElementById('statusText').textContent = 'Location denied — enter manually'; },
+    err => { console.warn('Geo error:', err); document.getElementById('statusText').textContent = 'Location denied — enter manually'; enterApp(); },
     {enableHighAccuracy:true}
   );
 }
@@ -297,7 +309,7 @@ function attachCompass() {
   }, true);
 }
 
-// ===== NEW: Heading Indicator Update =====
+// ===== Heading Indicator Update =====
 function updateHeadingIndicator(deg) {
   const el = document.getElementById('headingIndicator');
   const dirs = ['N','NE','E','SE','S','SW','W','NW'];
@@ -305,7 +317,7 @@ function updateHeadingIndicator(deg) {
   el.textContent = `🧭 ${deg}° ${dir}`;
 }
 
-// ===== NEW: Lock Heading & Compute =====
+// ===== Lock Heading & Compute =====
 function lockHeading() {
   const fab = document.getElementById('fabBtn');
   if (myHeading === null) {
@@ -316,11 +328,8 @@ function lockHeading() {
     alert('Location not available yet. Tap "Allow Location" first.');
     return;
   }
-  // Pulse animation
   fab.classList.add('pulse');
   setTimeout(() => fab.classList.remove('pulse'), 1000);
-
-  // Fill inputs and compute
   document.getElementById('headingIn').value = Math.round(myHeading);
   computeAndDraw();
 }
