@@ -48,6 +48,78 @@ header p{font-size:.65rem;color:#5a6f8a;margin-top:2px}
 .spinner{width:40px;height:40px;border:3px solid #1e3a5f;border-top-color:#4fc3f7;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .loading-text{font-size:.8rem;color:#7a8ba8}
+
+/* === NEW: Floating Action Button + Heading Indicator === */
+.fab-container{
+  position:absolute;
+  bottom:16px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:1001;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
+.heading-indicator{
+  background:rgba(13,27,42,.9);
+  border:1px solid #1e3a5f;
+  border-radius:20px;
+  padding:4px 14px;
+  font-size:.75rem;
+  color:#4fc3f7;
+  font-weight:600;
+  letter-spacing:.5px;
+  white-space:nowrap;
+}
+.fab-btn{
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#1565c0,#1976d2);
+  border:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 4px 20px rgba(21,101,192,.5);
+  transition:transform .15s,box-shadow .15s;
+  position:relative;
+}
+.fab-btn:hover{
+  transform:scale(1.08);
+  box-shadow:0 6px 25px rgba(21,101,192,.6);
+}
+.fab-btn:active{
+  transform:scale(.95);
+}
+.fab-btn.pulse::after{
+  content:'';
+  position:absolute;
+  inset:-6px;
+  border-radius:50%;
+  border:2px solid #4fc3f7;
+  animation:pulse-ring 1s ease-out;
+}
+@keyframes pulse-ring{
+  0%{transform:scale(1);opacity:.8}
+  100%{transform:scale(1.5);opacity:0}
+}
+.fab-btn svg{
+  width:28px;
+  height:28px;
+  fill:none;
+  stroke:#fff;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.fab-label{
+  font-size:.6rem;
+  color:#5a6f8a;
+  text-align:center;
+  margin-top:-2px;
+}
 </style>
 </head>
 <body>
@@ -80,6 +152,18 @@ header p{font-size:.65rem;color:#5a6f8a;margin-top:2px}
       </div>
       <button class="btn btn-primary" onclick="computeAndDraw()">Calculate &amp; Draw</button>
     </div>
+
+    <!-- NEW: Floating Action Button -->
+    <div class="fab-container">
+      <div class="heading-indicator" id="headingIndicator">🧭 Waiting for compass…</div>
+      <button class="fab-btn" id="fabBtn" onclick="lockHeading()" title="Lock current heading and draw">
+        <svg viewBox="0 0 24 24">
+          <polygon points="3,11 22,2 13,21 11,13" fill="#fff" stroke="none"/>
+        </svg>
+      </button>
+      <div class="fab-label">Point Your Phone</div>
+    </div>
+
     <div id="resultsPanel" class="results-panel">
       <div class="results-handle"></div>
       <div class="results-header">
@@ -150,7 +234,8 @@ const CITIES = [
 // ===== STATE =====
 let map, gcLayer, markerLayer, userMarker;
 let myLat = null, myLon = null, myHeading = null;
-let gcPath = []; // {lat, lon} pairs
+let gcPath = [];
+let compassReady = false;
 
 // ===== INIT MAP =====
 document.addEventListener('DOMContentLoaded', () => {
@@ -172,6 +257,11 @@ function requestLocation() {
       document.getElementById('lonIn').value = myLon.toFixed(2);
       document.getElementById('statusText').textContent = 'Location acquired ✓';
       placeUserMarker();
+      // Auto-compute if compass already ready
+      if (compassReady && myHeading !== null) {
+        document.getElementById('headingIn').value = Math.round(myHeading);
+        computeAndDraw();
+      }
     },
     err => { console.warn('Geo error:', err); document.getElementById('statusText').textContent = 'Location denied — enter manually'; },
     {enableHighAccuracy:true}
@@ -197,7 +287,42 @@ function attachCompass() {
     }
     const hi = document.getElementById('headingIn');
     if (hi) hi.value = Math.round(myHeading);
+    updateHeadingIndicator(Math.round(myHeading));
+    compassReady = true;
+    // Auto-compute if GPS already arrived
+    if (myLat !== null && myLon !== null) {
+      document.getElementById('headingIn').value = Math.round(myHeading);
+      computeAndDraw();
+    }
   }, true);
+}
+
+// ===== NEW: Heading Indicator Update =====
+function updateHeadingIndicator(deg) {
+  const el = document.getElementById('headingIndicator');
+  const dirs = ['N','NE','E','SE','S','SW','W','NW'];
+  const dir = dirs[Math.round(deg / 45) % 8];
+  el.textContent = `🧭 ${deg}° ${dir}`;
+}
+
+// ===== NEW: Lock Heading & Compute =====
+function lockHeading() {
+  const fab = document.getElementById('fabBtn');
+  if (myHeading === null) {
+    alert('Compass not available yet. Tap "Allow Compass" first.');
+    return;
+  }
+  if (myLat === null || myLon === null) {
+    alert('Location not available yet. Tap "Allow Location" first.');
+    return;
+  }
+  // Pulse animation
+  fab.classList.add('pulse');
+  setTimeout(() => fab.classList.remove('pulse'), 1000);
+
+  // Fill inputs and compute
+  document.getElementById('headingIn').value = Math.round(myHeading);
+  computeAndDraw();
 }
 
 // ===== PLACE MARKER =====
@@ -256,13 +381,11 @@ function computeAndDraw() {
     const {pts, normal} = computeGC(lat0, lon0, heading);
     gcPath = pts;
 
-    // Draw on map
     if (gcLayer) map.removeLayer(gcLayer);
     gcLayer = L.polyline(pts.map(p=>[p.lat,p.lon]), {color:'#4fc3f7',weight:3,opacity:.8}).addTo(map);
     if (markerLayer) map.removeLayer(markerLayer);
     markerLayer = L.layerGroup().addTo(map);
 
-    // Find cities
     const cities = findCitiesOnPlane(normal);
     cities.forEach(c => {
       L.circleMarker([c.lat,c.lon],{radius:4,color:'#ffd740',fillColor:'#ffd740',fillOpacity:.8})
@@ -270,16 +393,13 @@ function computeAndDraw() {
         .addTo(markerLayer);
     });
 
-    // Antipode
     const antiLat = -lat0, antiLon = ((lon0+180)%360+360)%360-180;
     L.circleMarker([antiLat,antiLon],{radius:5,color:'#69f0ae',fillColor:'#69f0ae',fillOpacity:.8})
       .bindTooltip('Antipode',{direction:'top'}).addTo(markerLayer);
 
-    // Fit bounds
     const allPts = [...pts.slice(0,pts.length,50), ...cities.slice(0,5).map(c=>[c.lat,c.lon])];
     if (allPts.length > 1) map.fitBounds(allPts.map(p=>Array.isArray(p)?p:[p.lat,p.lon]));
 
-    // Show results
     showResults(cities);
     document.getElementById('loadingOverlay').classList.remove('active');
   }, 100);
@@ -301,16 +421,6 @@ function showResults(cities) {
   `).join('');
   panel.classList.add('visible');
 }
-
-// Auto-compute when GPS arrives
-window._onGPSReady = function(lat, lon) {
-  if (myHeading !== null) {
-    document.getElementById('latIn').value = lat.toFixed(2);
-    document.getElementById('lonIn').value = lon.toFixed(2);
-    document.getElementById('headingIn').value = Math.round(myHeading);
-    computeAndDraw();
-  }
-};
 </script>
 </body>
 </html>
