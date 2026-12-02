@@ -252,7 +252,6 @@ function enterApp() {
   document.getElementById('permscreen').style.display = 'none';
   const app = document.getElementById('app');
   app.style.display = 'flex';
-  // Force Leaflet to recalculate size after becoming visible
   setTimeout(() => map.invalidateSize(), 100);
 }
 
@@ -269,11 +268,6 @@ function requestLocation() {
       document.getElementById('statusText').textContent = 'Location acquired ✓';
       placeUserMarker();
       enterApp();
-      // Auto-compute if compass already ready
-      if (compassReady && myHeading !== null) {
-        document.getElementById('headingIn').value = Math.round(myHeading);
-        computeAndDraw();
-      }
     },
     err => { console.warn('Geo error:', err); document.getElementById('statusText').textContent = 'Location denied — enter manually'; enterApp(); },
     {enableHighAccuracy:true}
@@ -301,11 +295,6 @@ function attachCompass() {
     if (hi) hi.value = Math.round(myHeading);
     updateHeadingIndicator(Math.round(myHeading));
     compassReady = true;
-    // Auto-compute if GPS already arrived
-    if (myLat !== null && myLon !== null) {
-      document.getElementById('headingIn').value = Math.round(myHeading);
-      computeAndDraw();
-    }
   }, true);
 }
 
