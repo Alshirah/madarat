@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Great Circle Explorer</title>
+<title>MADARAT</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -48,84 +47,21 @@ header p{font-size:.65rem;color:#5a6f8a;margin-top:2px}
 .spinner{width:40px;height:40px;border:3px solid #1e3a5f;border-top-color:#4fc3f7;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .loading-text{font-size:.8rem;color:#7a8ba8}
-
-/* Floating Action Button + Heading Indicator */
-.fab-container{
-  position:absolute;
-  bottom:16px;
-  left:50%;
-  transform:translateX(-50%);
-  z-index:1001;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:8px;
-}
-.heading-indicator{
-  background:rgba(13,27,42,.9);
-  border:1px solid #1e3a5f;
-  border-radius:20px;
-  padding:4px 14px;
-  font-size:.75rem;
-  color:#4fc3f7;
-  font-weight:600;
-  letter-spacing:.5px;
-  white-space:nowrap;
-}
-.fab-btn{
-  width:64px;
-  height:64px;
-  border-radius:50%;
-  background:linear-gradient(135deg,#1565c0,#1976d2);
-  border:none;
-  cursor:pointer;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  box-shadow:0 4px 20px rgba(21,101,192,.5);
-  transition:transform .15s,box-shadow .15s;
-  position:relative;
-}
-.fab-btn:hover{
-  transform:scale(1.08);
-  box-shadow:0 6px 25px rgba(21,101,192,.6);
-}
-.fab-btn:active{
-  transform:scale(.95);
-}
-.fab-btn.pulse::after{
-  content:'';
-  position:absolute;
-  inset:-6px;
-  border-radius:50%;
-  border:2px solid #4fc3f7;
-  animation:pulse-ring 1s ease-out;
-}
-@keyframes pulse-ring{
-  0%{transform:scale(1);opacity:.8}
-  100%{transform:scale(1.5);opacity:0}
-}
-.fab-btn svg{
-  width:28px;
-  height:28px;
-  fill:none;
-  stroke:#fff;
-  stroke-width:2;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-.fab-label{
-  font-size:.6rem;
-  color:#5a6f8a;
-  text-align:center;
-  margin-top:-2px;
-}
+.fab-container{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:1001;display:flex;flex-direction:column;align-items:center;gap:8px}
+.heading-indicator{background:rgba(13,27,42,.9);border:1px solid #1e3a5f;border-radius:20px;padding:4px 14px;font-size:.75rem;color:#4fc3f7;font-weight:600;letter-spacing:.5px;white-space:nowrap}
+.fab-btn{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#1565c0,#1976d2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(21,101,192,.5);transition:transform .15s,box-shadow .15s;position:relative}
+.fab-btn:hover{transform:scale(1.08);box-shadow:0 6px 25px rgba(21,101,192,.6)}
+.fab-btn:active{transform:scale(.95)}
+.fab-btn.pulse::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #4fc3f7;animation:pulse-ring 1s ease-out}
+@keyframes pulse-ring{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+.fab-btn svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab-label{font-size:.6rem;color:#5a6f8a;text-align:center;margin-top:-2px}
 </style>
 </head>
 <body>
 <div id="permscreen" class="permscreen">
   <div class="permicon"><div class="permorbit"></div><div class="permdot"></div></div>
-  <div class="permtitle">Great Circle Explorer</div>
+  <div class="permtitle">MADARAT</div>
   <div class="permdesc">Discover what lies on the same great circle as your current position. We need access to your location and compass.</div>
   <button class="permbtn permbtn-primary" style="background:linear-gradient(135deg,#1565c0,#1976d2);color:#fff" onclick="requestLocation()">📍 Allow Location</button>
   <button class="permbtn permbtn-secondary" style="background:#162032;color:#64b5f6;border:1px solid #2a3f5f" onclick="requestCompass()">🧭 Allow Compass</button>
@@ -139,7 +75,7 @@ header p{font-size:.65rem;color:#5a6f8a;margin-top:2px}
 
 <div id="app" style="display:none">
   <header>
-    <h1>🌍 Great Circle Explorer</h1>
+    <h1>🌍 MADARAT</h1>
     <p id="statusText">Initializing…</p>
   </header>
   <div class="map-container">
@@ -153,13 +89,10 @@ header p{font-size:.65rem;color:#5a6f8a;margin-top:2px}
       <button class="btn btn-primary" onclick="computeAndDraw()">Calculate &amp; Draw</button>
     </div>
 
-    <!-- Floating Action Button -->
     <div class="fab-container">
       <div class="heading-indicator" id="headingIndicator">🧭 Waiting for compass…</div>
       <button class="fab-btn" id="fabBtn" onclick="lockHeading()" title="Lock current heading and draw">
-        <svg viewBox="0 0 24 24">
-          <polygon points="3,11 22,2 13,21 11,13" fill="#fff" stroke="none"/>
-        </svg>
+        <svg viewBox="0 0 24 24"><polygon points="3,11 22,2 13,21 11,13" fill="#fff" stroke="none"/></svg>
       </button>
       <div class="fab-label">Point Your Phone</div>
     </div>
@@ -231,14 +164,11 @@ const CITIES = [
 ["Amsterdam",52.37,4.90,"NL"],["Copenhagen",55.68,12.57,"DK"]
 ];
 
-// ===== STATE =====
 let map, gcLayer, markerLayer, userMarker;
 let myLat = null, myLon = null, myHeading = null;
 let gcPath = [];
 let compassReady = false;
-let gpsReady = false;
 
-// ===== INIT MAP =====
 document.addEventListener('DOMContentLoaded', () => {
   map = L.map('map', {zoomControl:false}).setView([20, 40], 3);
   L.control.zoom({position:'topright'}).addTo(map);
@@ -247,7 +177,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }).addTo(map);
 });
 
-// ===== TRANSITION FROM PERMISSION SCREEN TO APP =====
 function enterApp() {
   document.getElementById('permscreen').style.display = 'none';
   const app = document.getElementById('app');
@@ -255,14 +184,12 @@ function enterApp() {
   setTimeout(() => map.invalidateSize(), 100);
 }
 
-// ===== PERMISSIONS =====
 function requestLocation() {
   if (!navigator.geolocation) { alert('Geolocation not supported'); return; }
   navigator.geolocation.getCurrentPosition(
     pos => {
       myLat = pos.coords.latitude;
       myLon = pos.coords.longitude;
-      gpsReady = true;
       document.getElementById('latIn').value = myLat.toFixed(2);
       document.getElementById('lonIn').value = myLon.toFixed(2);
       document.getElementById('statusText').textContent = 'Location acquired ✓';
@@ -276,21 +203,14 @@ function requestLocation() {
 
 function requestCompass() {
   if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-    DeviceOrientationEvent.requestPermission().then(r => {
-      if (r === 'granted') attachCompass();
-    });
-  } else {
-    attachCompass();
-  }
+    DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') attachCompass(); });
+  } else { attachCompass(); }
 }
 
 function attachCompass() {
   window.addEventListener('deviceorientation', e => {
-    if (e.webkitCompassHeading) {
-      myHeading = e.webkitCompassHeading;
-    } else if (e.alpha !== null) {
-      myHeading = (360 - e.alpha) % 360;
-    }
+    if (e.webkitCompassHeading) { myHeading = e.webkitCompassHeading; }
+    else if (e.alpha !== null) { myHeading = (360 - e.alpha) % 360; }
     const hi = document.getElementById('headingIn');
     if (hi) hi.value = Math.round(myHeading);
     updateHeadingIndicator(Math.round(myHeading));
@@ -298,7 +218,6 @@ function attachCompass() {
   }, true);
 }
 
-// ===== Heading Indicator Update =====
 function updateHeadingIndicator(deg) {
   const el = document.getElementById('headingIndicator');
   const dirs = ['N','NE','E','SE','S','SW','W','NW'];
@@ -306,24 +225,16 @@ function updateHeadingIndicator(deg) {
   el.textContent = `🧭 ${deg}° ${dir}`;
 }
 
-// ===== Lock Heading & Compute =====
 function lockHeading() {
   const fab = document.getElementById('fabBtn');
-  if (myHeading === null) {
-    alert('Compass not available yet. Tap "Allow Compass" first.');
-    return;
-  }
-  if (myLat === null || myLon === null) {
-    alert('Location not available yet. Tap "Allow Location" first.');
-    return;
-  }
+  if (myHeading === null) { alert('Compass not available yet. Tap "Allow Compass" first.'); return; }
+  if (myLat === null || myLon === null) { alert('Location not available yet. Tap "Allow Location" first.'); return; }
   fab.classList.add('pulse');
   setTimeout(() => fab.classList.remove('pulse'), 1000);
   document.getElementById('headingIn').value = Math.round(myHeading);
   computeAndDraw();
 }
 
-// ===== PLACE MARKER =====
 function placeUserMarker() {
   if (userMarker) map.removeLayer(userMarker);
   userMarker = L.circleMarker([myLat, myLon], {radius:8,color:'#ff5252',fillColor:'#ff5252',fillOpacity:.9}).addTo(map);
@@ -353,17 +264,75 @@ function computeGC(lat0, lon0, headingDeg) {
   return {pts, normal:[nx,ny,nz]};
 }
 
-function findCitiesOnPlane(normal) {
-  const results = [];
+// ===== SELECT BEST 4 CITIES WITH MAXIMUM SPACING =====
+function selectBestFour(normal, r0_vec) {
+  // Step 1: Find all cities near the plane (within 500 km)
+  const candidates = [];
   for (const [name,lat,lon,country] of CITIES) {
     const phi=lat*Math.PI/180, lam=lon*Math.PI/180;
     const r=[Math.cos(phi)*Math.cos(lam), Math.cos(phi)*Math.sin(lam), Math.sin(phi)];
     const d = Math.abs(normal[0]*r[0]+normal[1]*r[1]+normal[2]*r[2]);
     const km = Math.round(d * 6371);
-    results.push({name, lat, lon, country, dist: km, raw: d});
+    if (km <= 500) {
+      // Compute angular distance from user's position along the great circle
+      const dot = r0_vec[0]*r[0]+r0_vec[1]*r[1]+r0_vec[2]*r[2];
+      const angle = Math.acos(Math.max(-1, Math.min(1, dot))); // radians along the GC
+      candidates.push({name, lat, lon, country, distKm: km, angle, raw: d});
+    }
   }
-  results.sort((a,b) => a.raw - b.raw);
-  return results.filter(c => c.name !== 'Makkah' || c.dist > 1).slice(0, 30);
+
+  if (candidates.length <= 4) return candidates.slice(0, 4);
+
+  // Step 2: Greedy algorithm — pick 4 cities maximizing minimum spacing
+  // Start with the city furthest from user (opposite side of orbit)
+  candidates.sort((a,b) => b.angle - a.angle);
+  
+  let bestSet = null;
+  let bestMinGap = 0;
+
+  // Try each city as starting point
+  for (let startIdx = 0; startIdx < candidates.length; startIdx++) {
+    let selected = [{...candidates[startIdx]}];
+    let remaining = candidates.filter((_,i) => i !== startIdx);
+
+    for (let s = 1; s < 4; s++) {
+      let bestCandidate = null;
+      let bestMinDist = 0;
+      for (const c of remaining) {
+        // Min distance to any already-selected city
+        let minDist = Infinity;
+        for (const sel of selected) {
+          let diff = Math.abs(c.angle - sel.angle);
+          if (diff > Math.PI) diff = 2*Math.PI - diff;
+          minDist = Math.min(minDist, diff);
+        }
+        if (minDist > bestMinDist) {
+          bestMinDist = minDist;
+          bestCandidate = c;
+        }
+      }
+      if (bestCandidate) {
+        selected.push({...bestCandidate});
+        remaining = remaining.filter(c => c.name !== bestCandidate.name);
+      }
+    }
+
+    // Evaluate this set
+    selected.sort((a,b) => a.angle - b.angle);
+    let gaps = [];
+    for (let i = 0; i < 4; i++) {
+      let gap = selected[(i+1)%4].angle - selected[i].angle;
+      if (gap < 0) gap += 2*Math.PI;
+      gaps.push(gap);
+    }
+    const minGap = Math.min(...gaps);
+    if (minGap > bestMinGap) {
+      bestMinGap = minGap;
+      bestSet = selected;
+    }
+  }
+
+  return bestSet || candidates.slice(0, 4);
 }
 
 // ===== MAIN COMPUTE =====
@@ -376,6 +345,10 @@ function computeAndDraw() {
   document.getElementById('loadingOverlay').classList.add('active');
 
   setTimeout(() => {
+    const phi0 = lat0 * Math.PI / 180;
+    const lam0 = lon0 * Math.PI / 180;
+    const r0_vec = [Math.cos(phi0)*Math.cos(lam0), Math.cos(phi0)*Math.sin(lam0), Math.sin(phi0)];
+
     const {pts, normal} = computeGC(lat0, lon0, heading);
     gcPath = pts;
 
@@ -384,10 +357,10 @@ function computeAndDraw() {
     if (markerLayer) map.removeLayer(markerLayer);
     markerLayer = L.layerGroup().addTo(map);
 
-    const cities = findCitiesOnPlane(normal);
+    const cities = selectBestFour(normal, r0_vec);
     cities.forEach(c => {
-      L.circleMarker([c.lat,c.lon],{radius:4,color:'#ffd740',fillColor:'#ffd740',fillOpacity:.8})
-        .bindTooltip(`${c.name} (${c.country}) — ${c.dist} km`,{direction:'top'})
+      L.circleMarker([c.lat,c.lon],{radius:5,color:'#ffd740',fillColor:'#ffd740',fillOpacity:.8})
+        .bindTooltip(`${c.name} (${c.country}) — ${c.distKm} km off plane`,{direction:'top'})
         .addTo(markerLayer);
     });
 
@@ -395,7 +368,7 @@ function computeAndDraw() {
     L.circleMarker([antiLat,antiLon],{radius:5,color:'#69f0ae',fillColor:'#69f0ae',fillOpacity:.8})
       .bindTooltip('Antipode',{direction:'top'}).addTo(markerLayer);
 
-    const allPts = [...pts.slice(0,pts.length,50), ...cities.slice(0,5).map(c=>[c.lat,c.lon])];
+    const allPts = [...pts.slice(0,pts.length,50), ...cities.map(c=>[c.lat,c.lon])];
     if (allPts.length > 1) map.fitBounds(allPts.map(p=>Array.isArray(p)?p:[p.lat,p.lon]));
 
     showResults(cities);
@@ -406,7 +379,7 @@ function computeAndDraw() {
 function showResults(cities) {
   const panel = document.getElementById('resultsPanel');
   const scroll = document.getElementById('resultsScroll');
-  document.getElementById('resultCount').textContent = `${cities.length} found`;
+  document.getElementById('resultCount').textContent = `${cities.length} cities`;
   scroll.innerHTML = cities.map((c,i) => `
     <div class="result-card">
       <div class="rk">${i+1}</div>
@@ -414,7 +387,7 @@ function showResults(cities) {
         <div class="rname">${c.name}</div>
         <div class="rcoords">${c.lat.toFixed(2)}° · ${c.lon.toFixed(2)}° · ${c.country}</div>
       </div>
-      <div class="rdist">${c.dist} km</div>
+      <div class="rdist">${c.distKm} km</div>
     </div>
   `).join('');
   panel.classList.add('visible');
